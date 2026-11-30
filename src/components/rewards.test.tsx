@@ -29,11 +29,11 @@ describe("Spezial-Belohnungen", () => {
     render(<RewardHint />);
     expect(screen.queryByText(/geheime Spezial-Sterne/)).toBeNull();
   });
-  it("Texte für Doppelstern und Katzenklo", () => {
+  it("Texte nennen die gebuchten Sterne, nicht die Regeln", () => {
     expect(starReason("buch-lesen", 1)).toContain("+1");
     expect(starReason("buch-lesen", 2)).toContain("Doppelstern");
     expect(starReason("katzenklo", 6)).toContain("+6");
-    expect(starReason("katzenklo", 1)).toContain("Fünfmal");
-    expect(starReason("fruehaufsteher", 1)).toContain("Überraschung");
+    expect(starReason("abfall", 3)).toBe("🗑️ Abfall runtergebracht · +3 ⭐");
+    expect(starReason("unbekannt", 2)).toContain("+2");
   });
 });

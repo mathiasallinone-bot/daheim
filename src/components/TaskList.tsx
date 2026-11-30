@@ -3,7 +3,7 @@ import { TaskRow } from "@/components/DayParts";
 import { useToggleTask } from "@/lib/data";
 import { toast } from "sonner";
 import { useConfirmUndo } from "@/components/ConfirmUndo";
-import { HAIR_SELF_STARS, TASK_STARS, formatCH, todayZurich, type TaskDef } from "@/lib/plan";
+import { TASK_STARS, formatCH, todayZurich, type TaskDef } from "@/lib/plan";
 
 export type Completion = { id: string; task_key: string; stars: number; self_done: boolean };
 export type LaundryItem = { id: string; day: string; done: boolean; part?: string; doneId?: string | null; doneOn?: string | null; doneStars?: number };
@@ -45,7 +45,7 @@ export function TaskList({
                 <Button className="h-14 rounded-xl text-base" disabled={busy(t.key)}
                   onClick={() => toggle.mutate({ day, key: t.key, done: false, selfDone: true },
                     {})}>
-                  Selber gemacht · +{HAIR_SELF_STARS} ⭐
+                  Selber gemacht
                 </Button>
               </div>
             </div>
@@ -75,7 +75,7 @@ export function TaskList({
           emoji="🧺"
           stars={0}
           done={l.done}
-          hint={l.day < day ? `Offen seit ${formatCH(l.day)} · jedes 10. Mal +1 ⭐` : "Jedes 10. Mal +1 ⭐"}
+          hint={l.day < day ? `Offen seit ${formatCH(l.day)}` : undefined}
           pending={busy("kleider-zusammenlegen")}
           onToggle={() => {
             if (!l.done) return toggle.mutate({ day: l.day, key: "kleider-zusammenlegen", done: false });

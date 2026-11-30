@@ -62,7 +62,6 @@ export function TaskRow({
   title,
   emoji,
   done,
-  stars,
   pending,
   onToggle,
   hint,
@@ -71,7 +70,8 @@ export function TaskRow({
   title: string;
   emoji: string;
   done: boolean;
-  stars: number;
+  /** Sterne werden in «Heute» nicht mehr angezeigt (nur im Eltern-Bereich). */
+  stars?: number;
   pending?: boolean;
   onToggle: () => void;
   hint?: string | undefined;
@@ -99,7 +99,6 @@ export function TaskRow({
         <span className={`block text-lg font-semibold ${done ? "text-done" : ""}`}>{title}</span>
         <span className="block text-sm text-muted-foreground">{done ? "Erledigt" : hint ?? "Offen – antippen zum Abhaken"}</span>
       </span>
-      {stars > 0 && <span className="rounded-full bg-star-soft px-3 py-1 text-sm font-bold text-foreground">+{stars} ⭐</span>}
     </button>
   );
 }

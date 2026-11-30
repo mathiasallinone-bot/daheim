@@ -5,8 +5,6 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DateNav, DayBadges, dayTitle } from "@/components/DayParts";
 import { EmptyState, ErrorState, LoadingState } from "@/components/States";
@@ -29,7 +27,7 @@ import {
 import { showDanceKitten, showKittenClip, showStarKitten } from "@/components/StarKitten";
 import { primeDanceMusic } from "@/components/DanceKitten";
 import { useFamily } from "@/lib/family-context";
-import { HAIR_SELF_STARS, LAUNDRY_EVERY, LITTER_EVERY, LITTER_SPECIAL, READING_EVERY, TRASH_STARS, CLOSURE_LIMIT, READING_BONUS, isLitterSpecial, isReadingBonusDay, WEEK_BONUS_STARS, addDays, formatCH, isRecurringDue, isValidISO, tasksFor, todayZurich, weekday } from "@/lib/plan";
+import { READING_BONUS, isReadingBonusDay, addDays, formatCH, isRecurringDue, isValidISO, tasksFor, todayZurich, weekday } from "@/lib/plan";
 
 export const Route = createFileRoute("/_authenticated/")({
   validateSearch: (s: Record<string, unknown>): { d?: string } => (isValidISO(s["d"]) ? { d: s["d"] } : {}),
@@ -130,13 +128,9 @@ function TodayPage() {
   const total = tasks.length + openLaundry.length;
   const EXTRAS = [
     { key: "trockenfutter", label: "🐱 Trockenfutter aufgefüllt", info: "bei Bedarf, max. 1× pro Tag" },
-    { key: "buch-lesen", label: "📖 Buch gelesen", info: isReadingBonusDay(day, today) ? "🎁 Heute mit Überraschung!" : `max. 1× pro Tag · jedes ${READING_EVERY}. Mal +1 ⭐ – manchmal mehr ✨` },
-    {
-      key: "katzenklo",
-      label: "🧹 Katzentoiletten geputzt",
-      info: isLitterSpecial(day) ? `Spezialwoche: jedes Mal +${LITTER_SPECIAL.stars} ⭐ · max. 1× pro Tag` : `max. 1× pro Tag · jedes ${LITTER_EVERY}. Mal +1 ⭐`,
-    },
-    { key: "abfall", label: "🗑️ Abfall runtergebracht", info: `max. 1× pro Tag · +${TRASH_STARS} ⭐` },
+    { key: "buch-lesen", label: "📖 Buch gelesen", info: isReadingBonusDay(day, today) ? "🎁 Heute mit Überraschung!" : "max. 1× pro Tag" },
+    { key: "katzenklo", label: "🧹 Katzentoiletten geputzt", info: "max. 1× pro Tag" },
+    { key: "abfall", label: "🗑️ Abfall runtergebracht", info: "max. 1× pro Tag" },
   ];
   const todayLaundry = (laundry.data ?? []).find((l) => l.day === day);
   const due = (recurring.data ?? []).filter((r) => isRecurringDue(r.next_due, day));
@@ -183,16 +177,6 @@ function TodayPage() {
           <EmptyState>Heute keine Aufgaben – geniesst den Tag! 🌿</EmptyState>
         ) : (
           <>
-            <Collapsible defaultOpen={false}>
-              <CollapsibleTrigger className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-muted-foreground [&[data-state=open]>svg]:rotate-180">
-                ⓘ Wie gibt es Sterne? <ChevronDown className="size-4 transition-transform" aria-hidden />
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <p className="px-2 pb-1 text-sm text-muted-foreground">
-                  Tägliche Aufgaben geben keine Einzelsterne: Ist Mo–So alles erledigt, gibt es am Sonntagabend {WEEK_BONUS_STARS} ⭐. Haarewaschen selber gemacht: +{HAIR_SELF_STARS} ⭐. Wer regelmässig und früh dran ist, findet ab und zu geheime Spezial-Sterne ✨. Wer {CLOSURE_LIMIT}× vergisst, den Morgen oder den Tag abzuschliessen, verliert 1 ⭐.
-                </p>
-              </CollapsibleContent>
-            </Collapsible>
             {morning.length > 0 && (
               <div className="space-y-3 rounded-3xl bg-muted/50 p-4">
                 <h3 className="text-xl font-semibold">🌅 Morgen</h3>
@@ -237,7 +221,7 @@ function TodayPage() {
             }}
           >
             <span>👚 Wäsche hängt</span>
-            <span className="text-xs font-normal opacity-80 sm:text-sm">{todayLaundry ? `✓ Am ${formatCH(day)} eingetragen${day === today ? " · antippen zum Zurücknehmen" : ""}` : `erstellt «Kleider zusammenlegen» · jedes ${LAUNDRY_EVERY}. Mal +1 ⭐`}</span>
+            <span className="text-xs font-normal opacity-80 sm:text-sm">{todayLaundry ? `✓ Am ${formatCH(day)} eingetragen${day === today ? " · antippen zum Zurücknehmen" : ""}` : "erstellt «Kleider zusammenlegen»"}</span>
           </Button>
           {EXTRAS.map((x) => {
             const c = byKey.get(x.key);

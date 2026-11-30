@@ -17,7 +17,7 @@ export function useConfirmUndo() {
           <AlertDialogTitle>«{req?.what}» wieder auf offen setzen?</AlertDialogTitle>
           <AlertDialogDescription>
             {req && req.stars > 0
-              ? `Der Stern wird wieder abgezogen (−${req.stars} ⭐).`
+              ? "Die Aufgabe ist danach wieder offen, und die Sterne dafür werden wieder abgezogen."
               : "Die Aufgabe ist danach wieder offen."}
           </AlertDialogDescription>
         </AlertDialogHeader>

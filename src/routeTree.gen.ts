@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedArbeitenRouteImport } from './routes/_authenticated/arbeiten'
+import { Route as AuthenticatedElternRouteImport } from './routes/_authenticated/eltern'
 import { Route as AuthenticatedSterneRouteImport } from './routes/_authenticated/sterne'
 import { Route as AuthenticatedWocheRouteImport } from './routes/_authenticated/woche'
 
@@ -35,6 +36,11 @@ const AuthenticatedArbeitenRoute = AuthenticatedArbeitenRouteImport.update({
   path: '/arbeiten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedElternRoute = AuthenticatedElternRouteImport.update({
+  id: '/eltern',
+  path: '/eltern',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSterneRoute = AuthenticatedSterneRouteImport.update({
   id: '/sterne',
   path: '/sterne',
@@ -50,12 +56,14 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/arbeiten': typeof AuthenticatedArbeitenRoute
+  '/eltern': typeof AuthenticatedElternRoute
   '/sterne': typeof AuthenticatedSterneRoute
   '/woche': typeof AuthenticatedWocheRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/arbeiten': typeof AuthenticatedArbeitenRoute
+  '/eltern': typeof AuthenticatedElternRoute
   '/sterne': typeof AuthenticatedSterneRoute
   '/woche': typeof AuthenticatedWocheRoute
   '/': typeof AuthenticatedIndexRoute
@@ -65,20 +73,22 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/arbeiten': typeof AuthenticatedArbeitenRoute
+  '/_authenticated/eltern': typeof AuthenticatedElternRoute
   '/_authenticated/sterne': typeof AuthenticatedSterneRoute
   '/_authenticated/woche': typeof AuthenticatedWocheRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/arbeiten' | '/sterne' | '/woche'
+  fullPaths: '/' | '/auth' | '/arbeiten' | '/eltern' | '/sterne' | '/woche'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/arbeiten' | '/sterne' | '/woche' | '/'
+  to: '/auth' | '/arbeiten' | '/eltern' | '/sterne' | '/woche' | '/'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/arbeiten'
+    | '/_authenticated/eltern'
     | '/_authenticated/sterne'
     | '/_authenticated/woche'
     | '/_authenticated/'
@@ -119,6 +129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedArbeitenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/eltern': {
+      id: '/_authenticated/eltern'
+      path: '/eltern'
+      fullPath: '/eltern'
+      preLoaderRoute: typeof AuthenticatedElternRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/sterne': {
       id: '/_authenticated/sterne'
       path: '/sterne'
@@ -138,6 +155,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedArbeitenRoute: typeof AuthenticatedArbeitenRoute
+  AuthenticatedElternRoute: typeof AuthenticatedElternRoute
   AuthenticatedSterneRoute: typeof AuthenticatedSterneRoute
   AuthenticatedWocheRoute: typeof AuthenticatedWocheRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -145,6 +163,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArbeitenRoute: AuthenticatedArbeitenRoute,
+  AuthenticatedElternRoute: AuthenticatedElternRoute,
   AuthenticatedSterneRoute: AuthenticatedSterneRoute,
   AuthenticatedWocheRoute: AuthenticatedWocheRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

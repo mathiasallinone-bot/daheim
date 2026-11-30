@@ -154,37 +154,36 @@ export function useToggleTask(familyId: string) {
   });
 }
 
-export const STAR_REASON: Record<string, string> = {
-  "buch-lesen": "📖 Fünfmal Buch gelesen · +1 ⭐",
-  haarewaschen: "🧴 Haare selber gewaschen · +1 ⭐",
-  "kleider-zusammenlegen": "🧺 Zehnmal Kleider zusammengelegt · +1 ⭐",
-  abfall: "🗑️ Abfall runtergebracht · +1 ⭐",
-  katzenklo: "🧹 Fünfmal Katzenklo geputzt · +1 ⭐",
-  fruehaufsteher: "🌅 Überraschung! Die ganze Woche am Morgen schnell gewesen · +1 ⭐",
-  "hausaufgaben-bonus": "📝 Überraschung! Hausaufgaben schon am Montag erledigt · +1 ⭐",
+const STAR_REASON: Record<string, string> = {
+  "buch-lesen": "📖 Fleissig gelesen",
+  haarewaschen: "🧴 Haare selber gewaschen",
+  "kleider-zusammenlegen": "🧺 Fleissig Kleider zusammengelegt",
+  abfall: "🗑️ Abfall runtergebracht",
+  katzenklo: "🧹 Katzenklo geputzt",
+  trockenfutter: "🐱 Trockenfutter aufgefüllt",
 };
 
-/** Text für das Stern-Kätzchen, abhängig von der Anzahl Sterne. */
+/** Text für das Stern-Kätzchen (Anzahl kommt aus der Datenbank, die Regeln stehen im Eltern-Bereich). */
 export function starReason(key: string, stars: number): string {
-  if (key === "buch-lesen" && stars >= 2) return `📖✨ Doppelstern! Fünfmal Buch gelesen · +${stars} ⭐`;
-  if (key === "katzenklo" && stars > 1) return `🧹✨ Katzenklo-Spezialwoche! · +${stars} ⭐`;
-  return STAR_REASON[key] ?? (stars > 1 ? `Belohnung · +${stars} ⭐` : "Belohnungsstern");
+  if (key === "buch-lesen" && stars >= 2) return `📖✨ Doppelstern! Fleissig gelesen · +${stars} ⭐`;
+  return `${STAR_REASON[key] ?? "Belohnung"} · +${stars} ⭐`;
 }
 
-/** Geheime Extras und Abzüge, die die Datenbank selbst bucht. */
-export const SPECIAL_KEYS = ["fruehaufsteher", "hausaufgaben-bonus", "abzug"] as const;
+/** Text, wenn das Kätzchen eine versteckte Belohnung verrät. */
+export const HIDDEN_REVEAL_REASON = "🤫 Versteckte Belohnung erhalten – mach weiter so!";
 
-export function useSpecialRewards(familyId: string) {
+/** Abzüge, die die Datenbank selbst bucht (werden Siana angezeigt). */
+export function usePenalties(familyId: string) {
   return useQuery({
     // unter "completions", damit jedes Abhaken die Liste neu lädt
-    queryKey: ["completions", familyId, "specials"],
+    queryKey: ["completions", familyId, "penalties"],
     queryFn: async () => {
       const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
       const { data, error } = await supabase
         .from("task_completions")
         .select("id,day,task_key,stars,created_at")
         .eq("family_id", familyId)
-        .in("task_key", [...SPECIAL_KEYS])
+        .eq("task_key", "abzug")
         .gte("created_at", since)
         .order("created_at");
       if (error) throw error;
@@ -193,7 +192,20 @@ export function useSpecialRewards(familyId: string) {
   });
 }
 
-export type ClosureStatus = { counter: number; limit: number; new_penalties: number };
+/** Versteckte Belohnungen mit laufender Nummer (jede x. verrät das Kätzchen). */
+export function useHiddenRewards(familyId: string) {
+  return useQuery({
+    queryKey: ["completions", familyId, "hidden"],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+      const { data, error } = await supabase.rpc("hidden_rewards", { _family_id: familyId, _since: since });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export type ClosureStatus = { counter: number; limit: number; new_penalties: number; active?: boolean };
 
 /** Zähler vergessener Abschlüsse; bucht fällige Abzüge (Server prüft alles). */
 export function useClosureStatus(familyId: string) {
@@ -239,7 +251,8 @@ export function useAnswerWater(familyId: string) {
       const { error } = await supabase.from("water_checks").insert({ family_id: familyId, day: v.day, hour: v.hour, kind: v.kind });
       if (error && error.code !== "23505") throw error;
     },
-    onSuccess: () => inv("water"),
+    // Wasser kann einen versteckten Stern auslösen → auch Sterne neu laden
+    onSuccess: () => inv("water", "completions", "balance"),
     onError: (e) => toast.error("Nicht gespeichert", { description: friendlyError(e) }),
   });
 }

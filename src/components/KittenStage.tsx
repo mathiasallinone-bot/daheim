@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import kittenOpen from "@/assets/kitten.png";
 import kittenCalm from "@/assets/kitten-closed.png";
 import kittenPurr from "@/assets/kitten-purr.png";
-import { WEEK_BONUS_STARS, addDays, todayZurich } from "@/lib/plan";
+import { addDays, todayZurich } from "@/lib/plan";
 
 type Spark = { id: number; x: number; y: number; dx: number; rot: number; size: number; glyph: string };
 
@@ -184,7 +184,7 @@ export function KittenStage({
 
       {weekDone && (
         <p className="relative z-10 text-lg font-semibold">
-          🏆 Ganze Woche geschafft · +{WEEK_BONUS_STARS} ⭐ {bonusBooked ? "gutgeschrieben" : "wird gutgeschrieben…"}
+          🏆 Ganze Woche geschafft · Wochenbonus {bonusBooked ? "gutgeschrieben" : "wird gutgeschrieben…"}
         </p>
       )}
       {!sound && (

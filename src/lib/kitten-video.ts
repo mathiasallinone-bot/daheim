@@ -30,6 +30,10 @@ export const REWARD_HINT_CLIPS: KittenClip[] = [
 const EXTRA_STAR_CLIP: KittenClip = { mp4: extraStern.url, phrase: "Überraschung, Siana! Ein geheimer Extra-Stern!" };
 const DOUBLE_STAR_CLIP: KittenClip = { mp4: doppelstern.url, phrase: "Wow, Siana! Heute gibt es zwei Sterne!" };
 
+/** Kätzchen verrät eine versteckte Belohnung. Platzhalter, bis der neue Clip
+ *  «Psssst Siana, du hast gerade eine versteckte Belohnung erhalten. Mach weiter so.» generiert ist. */
+export const HIDDEN_REVEAL_CLIP: KittenClip = EXTRA_STAR_CLIP;
+
 /** Clip für die Stern-Übergabe: geheime Extras und Doppelstern haben eigene Sätze. */
 export function starClip(key: string, stars: number): KittenClip {
   if (key === "fruehaufsteher" || key === "hausaufgaben-bonus") return EXTRA_STAR_CLIP;

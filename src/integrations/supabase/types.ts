@@ -175,6 +175,12 @@ export type Database = {
           },
         ]
       }
+      reward_settings: {
+        Row: { config: Json; family_id: string; updated_at: string; updated_by: string | null }
+        Insert: { config?: Json; family_id: string; updated_at?: string; updated_by?: string | null }
+        Update: { config?: Json; family_id?: string; updated_at?: string; updated_by?: string | null }
+        Relationships: []
+      }
       rewards: {
         Row: {
           created_at: string
@@ -338,6 +344,11 @@ export type Database = {
       join_family: { Args: { _code: string }; Returns: string }
       star_balance: { Args: { _family_id: string }; Returns: number }
       closure_status: { Args: { _family_id: string }; Returns: Json }
+      reward_defaults: { Args: Record<PropertyKey, never>; Returns: Json }
+      hidden_rewards: {
+        Args: { _family_id: string; _since: string }
+        Returns: { id: string; task_key: string; stars: number; created_at: string; ordinal: number; reveal_every: number }[]
+      }
       set_push_device: { Args: { _endpoint: string; _device: string }; Returns: undefined }
       push_devices: {
         Args: { _family_id: string }

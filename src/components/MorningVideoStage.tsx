@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { closureClips, closureSituation, pickClip } from "@/lib/kitten-video";
-import { WEEK_BONUS_STARS } from "@/lib/plan";
 import { setClosureOpen } from "@/components/StarKitten";
 
 export function MorningVideoStage({ schoolFree = false, sound, onToggleSound, onLeave, morning = true, done = true, onReview, onNext, weekDone = false, bonusBooked = false, laundryOpen = false }: {
@@ -102,7 +101,7 @@ export function MorningVideoStage({ schoolFree = false, sound, onToggleSound, on
       )}
       {(ended || failed) && (
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-3 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          {weekDone && <p className="w-full bg-card px-3 py-2 text-center font-semibold">🏆 Ganze Woche geschafft · +{WEEK_BONUS_STARS} ⭐ {bonusBooked ? "gutgeschrieben" : "wird gutgeschrieben…"}</p>}
+          {weekDone && <p className="w-full bg-card px-3 py-2 text-center font-semibold">🏆 Ganze Woche geschafft · Wochenbonus {bonusBooked ? "gutgeschrieben" : "wird gutgeschrieben…"}</p>}
           {!failed && <Button variant="secondary" size="icon" className="size-14 shadow-card" aria-label="Video nochmals abspielen" title="Nochmals abspielen" onClick={() => {
             if (video.current) video.current.currentTime = 0;
             play();

@@ -8,7 +8,7 @@ import { HomeworkCard, useHomework } from "@/components/HomeworkCard";
 import { TaskList, type Completion, type LaundryItem } from "@/components/TaskList";
 import { useCompletions, useInvalidate } from "@/lib/data";
 import {
-  WEEK_BONUS_STARS, addDays, formatCH, isSchoolFree, isWeekComplete, tasksFor, todayZurich, weekDaysEnding, weekday, weekdayShort, type TaskDef,
+  addDays, formatCH, isSchoolFree, isWeekComplete, tasksFor, todayZurich, weekDaysEnding, weekday, weekdayShort, type TaskDef,
 } from "@/lib/plan";
 
 const SOUND_KEY = "daheim-kitten-sound";
@@ -149,7 +149,7 @@ export function DayCloseDialog({
           </div>
         )}
         {isSunday && !weekDone && week.data && (
-          <p className="text-sm text-muted-foreground">Für den Wochenbonus ({WEEK_BONUS_STARS} ⭐) müssen Mo–So alle täglichen Aufgaben erledigt sein.</p>
+          <p className="text-sm text-muted-foreground">Für den Wochenbonus müssen Mo–So alle täglichen Aufgaben erledigt sein.</p>
         )}
 
         {!morning && <HomeworkCard familyId={familyId} day={day} />}

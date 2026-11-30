@@ -3,8 +3,8 @@ import { toast } from "sonner";
 import kitten from "@/assets/kitten.png";
 import { Button } from "@/components/ui/button";
 import { showKittenClip, showStarKitten } from "@/components/StarKitten";
-import { REWARD_HINT_CLIPS, starClip } from "@/lib/kitten-video";
-import { starReason, useClosureStatus, useInvalidate, useSpecialRewards } from "@/lib/data";
+import { HIDDEN_REVEAL_CLIP, REWARD_HINT_CLIPS } from "@/lib/kitten-video";
+import { HIDDEN_REVEAL_REASON, useClosureStatus, useHiddenRewards, useInvalidate, usePenalties } from "@/lib/data";
 import { CLOSURE_LIMIT, todayZurich } from "@/lib/plan";
 
 const HINT_KEY = "daheim-reward-hint";
@@ -83,43 +83,43 @@ export function ClosureCounter({ familyId }: { familyId: string }) {
   useEffect(() => {
     if (booked > 0) void inv("balance", "history");
   }, [booked, inv]);
-  if (!status.data) return null;
+  if (!status.data || status.data.active === false) return null;
   const n = status.data.counter;
   const limit = status.data.limit || CLOSURE_LIMIT;
   return (
     <p className={`rounded-2xl px-4 py-3 text-sm sm:text-base ${n >= limit - 1 ? "bg-holiday-soft text-holiday" : "bg-muted text-muted-foreground"}`}>
       <span className="font-semibold">📋 Vergessene Abschlüsse: {n} von {limit}</span>
-      <span className="block text-xs sm:text-sm">Morgen und Abend abschliessen nicht vergessen – bei {limit} gibt es 1 ⭐ Abzug.</span>
+      <span className="block text-xs sm:text-sm">Morgen und Abend abschliessen nicht vergessen – bei {limit} gibt es einen Abzug.</span>
     </p>
   );
 }
 
-/** Zeigt neu gebuchte Überraschungs-Sterne und Abzüge einmal pro Gerät. */
+/** Neue versteckte Belohnungen und Abzüge, einmal pro Gerät.
+ *  Versteckte Sterne bleiben still – nur jede x. (Eltern-Bereich) verrät das Kätzchen. */
 export function SpecialRewardsWatcher({ familyId }: { familyId: string }) {
-  const specials = useSpecialRewards(familyId);
+  const hidden = useHiddenRewards(familyId);
+  const penalties = usePenalties(familyId);
   useEffect(() => {
-    const rows = specials.data;
-    if (!rows) return;
+    if (!hidden.data || !penalties.data) return;
+    const all = [...hidden.data.map((r) => r.id), ...penalties.data.map((r) => r.id)];
     const seen = readSeen();
     if (seen === null) {
       // neues Gerät: Bisheriges nicht nachträglich zeigen
-      writeSeen(new Set(rows.map((r) => r.id)));
+      writeSeen(new Set(all));
       return;
     }
-    const fresh = rows.filter((r) => !seen.has(r.id));
-    if (fresh.length === 0) return;
-    for (const r of fresh) seen.add(r.id);
+    const freshHidden = hidden.data.filter((r) => !seen.has(r.id));
+    const freshPen = penalties.data.filter((r) => !seen.has(r.id));
+    if (freshHidden.length === 0 && freshPen.length === 0) return;
+    for (const id of all) seen.add(id);
     writeSeen(seen);
-    const penalties = fresh.filter((r) => r.task_key === "abzug");
-    const bonus = fresh.filter((r) => r.task_key !== "abzug");
-    if (penalties.length > 0) {
-      toast.warning(`Oh nein! ${CLOSURE_LIMIT}× vergessen abzuschliessen · ${penalties.length > 1 ? `−${penalties.length}` : "−1"} ⭐`, {
+    if (freshPen.length > 0) {
+      toast.warning(`Oh nein! Zu oft vergessen abzuschliessen · −${freshPen.reduce((n, r) => n - r.stars, 0)} ⭐`, {
         description: "Denk an «Morgen abschliessen» und «Tag abschliessen». Der Zähler beginnt wieder bei 0.",
         duration: 10_000,
       });
     }
-    const last = bonus.at(-1);
-    if (last) showStarKitten(starReason(last.task_key, last.stars), starClip(last.task_key, last.stars));
-  }, [specials.data]);
+    if (freshHidden.some((r) => r.ordinal % Math.max(1, r.reveal_every) === 0)) showStarKitten(HIDDEN_REVEAL_REASON, HIDDEN_REVEAL_CLIP);
+  }, [hidden.data, penalties.data]);
   return null;
 }
