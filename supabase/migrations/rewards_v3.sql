@@ -87,7 +87,7 @@ begin
   return not exists (
     select 1 from unnest(slots) h where not exists (
       select 1 from public.water_checks w where w.family_id = _family_id and w.day = _d and w.hour = h
-        and (w.answered_at at time zone 'Europe/Zurich') < _d + make_interval(hours => h, mins => coalesce((c ->> 'window_min')::int, 30)))));
+        and (w.answered_at at time zone 'Europe/Zurich') < _d + make_interval(hours => h, mins => coalesce((c ->> 'window_min')::int, 30))));
 end $$;
 
 create or replace function public.closure_penalties_due(_family_id uuid)
