@@ -1,0 +1,29 @@
+name: Medien importieren
+on:
+  push:
+    branches: [media-import]
+    paths: [incoming/urls.txt]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dateien laden (nur Higgsfield-CDN)
+        run: |
+          set -euo pipefail
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            [[ "$name" =~ ^[a-z0-9-]+\.mp4$ ]] || { echo "Ungültiger Name: $name"; exit 1; }
+            [[ "$url" =~ ^https://d8j0ntlcm91z4\.cloudfront\.net/[A-Za-z0-9_/.-]+\.mp4$ ]] || { echo "Ungültige URL"; exit 1; }
+            curl -fsSL --max-time 120 -o "incoming/$name" "$url"
+          done < incoming/urls.txt
+          ls -la incoming
+      - name: Speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add incoming/*.mp4
+          git commit -m "Medien importiert"
+          git push
