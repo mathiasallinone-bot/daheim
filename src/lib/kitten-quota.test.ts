@@ -24,3 +24,23 @@ describe("Kätzchen zwischendurch: höchstens 1× pro Tag, nicht täglich", () =
     expect(tryExtraKitten("2026-12-01", () => true, 0.9)).toBe(false);
   });
 });
+
+describe("Kätzchen rennt durchs Bild: selten", () => {
+  it("höchstens alle 3 Tage und nur wenn es wirklich rennt", async () => {
+    const { RUN_KEY, tryRunKitten } = await import("./kitten-quota");
+    expect(tryRunKitten("2026-12-01", () => false, 0)).toBe(false);
+    expect(localStorage.getItem(RUN_KEY)).toBeNull();
+    expect(tryRunKitten("2026-12-01", () => true, 0)).toBe(true);
+    expect(tryRunKitten("2026-12-03", () => true, 0)).toBe(false);
+    expect(tryRunKitten("2026-12-04", () => true, 0)).toBe(true);
+  });
+  it("Zufall: nicht bei jeder App-Öffnung", async () => {
+    const { tryRunKitten } = await import("./kitten-quota");
+    expect(tryRunKitten("2026-12-01", () => true, 0.7)).toBe(false);
+  });
+  it("zählt unabhängig von den Zwischendurch-Clips", async () => {
+    const { tryRunKitten } = await import("./kitten-quota");
+    expect(tryExtraKitten("2026-12-01", () => true, 0)).toBe(true);
+    expect(tryRunKitten("2026-12-01", () => true, 0)).toBe(true);
+  });
+});

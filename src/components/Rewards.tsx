@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import kitten from "@/assets/kitten.png";
 import { Button } from "@/components/ui/button";
 import { showKittenClip, showStarKitten } from "@/components/StarKitten";
-import { HIDDEN_REVEAL_CLIP, REWARD_HINT_CLIPS } from "@/lib/kitten-video";
+import { HIDDEN_REVEAL_CLIP, PENALTY_CLIP, REWARD_HINT_CLIPS } from "@/lib/kitten-video";
 import { HIDDEN_REVEAL_REASON, useClosureStatus, useHiddenRewards, useInvalidate, usePenalties } from "@/lib/data";
 import { CLOSURE_LIMIT, mondayOf, todayZurich } from "@/lib/plan";
 
@@ -114,13 +114,17 @@ export function SpecialRewardsWatcher({ familyId }: { familyId: string }) {
     if (freshHidden.length === 0 && freshPen.length === 0) return;
     for (const id of all) seen.add(id);
     writeSeen(seen);
+    const reveal = freshHidden.some((r) => r.ordinal % Math.max(1, r.reveal_every) === 0);
     if (freshPen.length > 0) {
-      toast.warning(`Oh nein! Zu oft vergessen abzuschliessen · −${freshPen.reduce((n, r) => n - r.stars, 0)} ⭐`, {
+      const minus = `−${freshPen.reduce((n, r) => n - r.stars, 0)} ⭐`;
+      toast.warning(`Oh nein! Zu oft vergessen abzuschliessen · ${minus}`, {
         description: "Denk an «Morgen abschliessen» und «Tag abschliessen». Der Zähler beginnt wieder bei 0.",
         duration: 10_000,
       });
+      // Kätzchen tröstet (klein unten rechts); eine gleichzeitige versteckte Belohnung hat Vorrang.
+      if (!reveal) showStarKitten(`📋 Abzug ${minus} · Der Zähler beginnt wieder bei 0.`, PENALTY_CLIP, true);
     }
-    if (freshHidden.some((r) => r.ordinal % Math.max(1, r.reveal_every) === 0)) showStarKitten(HIDDEN_REVEAL_REASON, HIDDEN_REVEAL_CLIP);
+    if (reveal) showStarKitten(HIDDEN_REVEAL_REASON, HIDDEN_REVEAL_CLIP);
   }, [hidden.data, penalties.data]);
   return null;
 }

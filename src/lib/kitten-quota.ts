@@ -25,6 +25,31 @@ function lastExtraDay(): string | null {
   }
 }
 
+/** Kätzchen rennt einem Wollknäuel hinterher: eigener Zähler, seltener als die Zwischendurch-Clips. */
+export const RUN_KEY = "daheim-kitten-run";
+/** Frühestens nach 3 Tagen wieder. */
+export const RUN_GAP_DAYS = 3;
+/** Chance pro App-Öffnung, damit es eine Überraschung bleibt. */
+export const RUN_CHANCE = 0.5;
+
+/** Darf das Kätzchen heute durchs Bild rennen? Merkt sich den Tag nur, wenn es wirklich rennt. */
+export function tryRunKitten(today: string, show: () => boolean, random = Math.random(), chance = RUN_CHANCE): boolean {
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(RUN_KEY);
+  } catch {
+    /* Gerätespeicher optional */
+  }
+  if (!extraAllowed(last, today, RUN_GAP_DAYS) || random >= chance) return false;
+  if (!show()) return false;
+  try {
+    localStorage.setItem(RUN_KEY, today);
+  } catch {
+    /* Gerätespeicher optional */
+  }
+  return true;
+}
+
 /**
  * Versucht einen Zwischendurch-Auftritt. `show` zeigt das Kätzchen und gibt zurück, ob es geklappt hat.
  * `random` in [0,1) – bei 1 (z. B. Begrüssung) ohne Zufall.

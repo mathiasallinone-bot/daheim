@@ -71,7 +71,8 @@ describe("Abwechslung beim Abschluss", () => {
     const clips = closureClips(m, d, o);
     expect(clips[0]).toEqual(kittenVideo(m, d, o));
     for (const c of clips) {
-      expect(c.phrase).toContain("Siana");
+      // Sätze wie im Review freigegeben («Bist du sicher …» ohne Namen)
+      expect(c.phrase.length).toBeGreaterThan(10);
       expect(c.mp4).not.toContain("/var-");
     }
   });
@@ -98,5 +99,24 @@ describe("Belohnungs-Clips (Kling, lippensynchron)", () => {
   });
   it("Wochenhinweis: nur noch Variante 2 (Variante 1 auf Wunsch entfernt)", () => {
     expect(REWARD_HINT_CLIPS.map((c) => c.mp4)).toEqual(["/media/spezial-hinweis-2.mp4"]);
+  });
+});
+
+describe("Neue Emma-Clips (Dez. 2026)", () => {
+  it("versteckte Belohnung, Abzug und Wasser haben eigene Clips", async () => {
+    const m = await import("./kitten-video");
+    expect(m.HIDDEN_REVEAL_CLIP.phrase).toMatch(/^Psssst Siana/);
+    expect(m.HIDDEN_REVEAL_CLIP.mp4).toContain("versteckte-belohnung");
+    expect(m.PENALTY_CLIP.mp4).toContain("abzug");
+    expect(m.WATER_CLIPS.flasche.mp4).toContain("wasser-flasche");
+    expect(m.WATER_CLIPS.trinken.mp4).toContain("wasser-trinken");
+  });
+  it("nachvertonte Clips zeigen auf die v3-Dateien", async () => {
+    const m = await import("./kitten-video");
+    expect(m.kittenVideo(false, true).mp4).toContain("-v3");
+    expect(m.kittenVideo(false, false).mp4).toContain("-v3");
+    expect(m.taskClip("haare-morgen", true)?.mp4).toContain("-v3");
+    expect(m.taskClip("rucksack-auspacken", true)?.mp4).toContain("-v3");
+    expect(m.starClip("hausaufgaben-bonus", 1).mp4).toContain("extra-stern-v3");
   });
 });

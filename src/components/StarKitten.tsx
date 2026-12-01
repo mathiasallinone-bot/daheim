@@ -5,7 +5,7 @@ import { STAR_CLIP, type KittenClip } from "@/lib/kitten-video";
 import { DanceKitten } from "@/components/DanceKitten";
 
 const SOUND_KEY = "daheim-kitten-sound";
-type Show = { kind: "star"; reason: string; clip: KittenClip } | { kind: "tip"; clip: KittenClip } | { kind: "dance"; stars: number; title: string };
+type Show = { kind: "star"; reason: string; clip: KittenClip; warn?: boolean } | { kind: "tip"; clip: KittenClip } | { kind: "dance"; stars: number; title: string };
 type Listener = (s: Show | null) => void;
 const listeners = new Set<Listener>();
 let current: Show | null = null;
@@ -13,8 +13,8 @@ let closureOpen = false;
 const emit = (s: Show | null) => { current = s; listeners.forEach((l) => l(s)); };
 
 /** Zeigt kurz das Kätzchen, das einen Belohnungsstern überbringt (hat Vorrang). */
-export function showStarKitten(reason: string, clip: KittenClip = STAR_CLIP) {
-  emit({ kind: "star", reason, clip });
+export function showStarKitten(reason: string, clip: KittenClip = STAR_CLIP, warn = false) {
+  emit({ kind: "star", reason, clip, warn });
 }
 
 /** Tanzendes Kätzchen mit Musik, das Siana die Sterne schickt (Extra-Bonus, hat Vorrang). */
@@ -27,6 +27,11 @@ export function showKittenClip(clip: KittenClip) {
   if (closureOpen || current) return false;
   emit({ kind: "tip", clip });
   return true;
+}
+
+/** Läuft gerade ein Kätzchen-Auftritt (Clip, Stern, Tanz oder Abschluss)? */
+export function kittenBusy() {
+  return closureOpen || current !== null;
 }
 
 /** Abschluss-Clips melden sich hier an; sie verdrängen einen laufenden Zusatz-Clip. */
@@ -66,7 +71,7 @@ export function StarKittenHost() {
           onEnded={() => setTimeout(close, show.kind === "star" ? 2500 : 600)} onError={() => setTimeout(close, 4000)} />
         <div className="space-y-1 px-3 py-2">
           <p className="font-display text-base font-semibold leading-snug">{phrase}</p>
-          {show.kind === "star" && <p className="text-sm font-semibold text-done">{show.reason}</p>}
+          {show.kind === "star" && <p className={`text-sm font-semibold ${show.warn ? "text-holiday" : "text-done"}`}>{show.reason}</p>}
         </div>
         <button type="button" onClick={close} aria-label="Kätzchen schliessen"
           className="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-full bg-card/90 text-lg font-bold shadow">×</button>

@@ -10,6 +10,7 @@ import { friendlyError, useFamilyQuery } from "@/lib/data";
 import { FamilyContext } from "@/lib/family-context";
 import { LoadingState, ErrorState } from "@/components/States";
 import { StarKittenHost } from "@/components/StarKitten";
+import { KittenZoomie } from "@/components/KittenZoomie";
 import { WaterReminderHost } from "@/components/WaterReminder";
 import { SpecialRewardsWatcher } from "@/components/Rewards";
 
@@ -61,6 +62,7 @@ function AuthedLayout() {
           <Outlet />
         </main>
         <StarKittenHost />
+        <KittenZoomie />
         <WaterReminderHost />
         <SpecialRewardsWatcher familyId={q.data.id} />
         <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-40 rounded-t-[2rem] border-t-4 border-secondary bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">

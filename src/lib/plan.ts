@@ -248,5 +248,5 @@ export function waterSlots(iso: string): WaterSlot[] {
 
 export const WATER_TEXT: Record<WaterSlot["kind"], { title: string; question: string; yes: string }> = {
   flasche: { title: "Wasserflasche bereit?", question: "Hallo Siana! Ist deine Wasserflasche gefüllt und bereit?", yes: "💧 Ja, sie ist bereit!" },
-  trinken: { title: "Zeit zum Trinken!", question: "Hey Siana, hast du schon Wasser getrunken?", yes: "💧 Ja, ich habe getrunken!" },
+  trinken: { title: "Zeit zum Trinken!", question: "Hey Siana, Zeit für einen Schluck Wasser! Hast du schon getrunken?", yes: "💧 Ja, ich habe getrunken!" },
 };

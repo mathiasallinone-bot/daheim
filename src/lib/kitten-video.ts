@@ -14,6 +14,10 @@ import tipStolz from "@/assets/tip-07-stolz-sein.mp4.asset.json";
 import spezialHinweis2 from "@/assets/spezial-hinweis-2.mp4.asset.json";
 import extraStern from "@/assets/extra-stern.mp4.asset.json";
 import doppelstern from "@/assets/doppelstern.mp4.asset.json";
+import versteckt from "@/assets/versteckte-belohnung.mp4.asset.json";
+import abzug from "@/assets/abzug.mp4.asset.json";
+import wasserFlasche from "@/assets/wasser-flasche.mp4.asset.json";
+import wasserTrinken from "@/assets/wasser-trinken.mp4.asset.json";
 
 
 export type KittenClip = { mp4: string; phrase: string };
@@ -24,12 +28,19 @@ export const STAR_CLIP: KittenClip = { mp4: stern.url, phrase: "Gut gemacht Sian
 export const REWARD_HINT_CLIPS: KittenClip[] = [
   { mp4: spezialHinweis2.url, phrase: "Hallo Siana! Ich habe geheime Spezial-Sterne versteckt. Findest du sie?" },
 ];
-const EXTRA_STAR_CLIP: KittenClip = { mp4: extraStern.url, phrase: "Überraschung, Siana! Ein geheimer Extra-Stern!" };
+const EXTRA_STAR_CLIP: KittenClip = { mp4: extraStern.url, phrase: "Überraschung, Siana! Ein geheimer Extra-Stern! Mach weiter so." };
 const DOUBLE_STAR_CLIP: KittenClip = { mp4: doppelstern.url, phrase: "Wow, Siana! Heute gibt es zwei Sterne!" };
 
-/** Kätzchen verrät eine versteckte Belohnung. Platzhalter, bis der neue Clip
- *  «Psssst Siana, du hast gerade eine versteckte Belohnung erhalten. Mach weiter so.» generiert ist. */
-export const HIDDEN_REVEAL_CLIP: KittenClip = EXTRA_STAR_CLIP;
+/* Stimme «Emma» (ElevenLabs), Bild Higgsfield – Dez. 2026. */
+/** Kätzchen verrät jede x. versteckte Belohnung. */
+export const HIDDEN_REVEAL_CLIP: KittenClip = { mp4: versteckt.url, phrase: "Psssst Siana, du hast gerade eine versteckte Belohnung erhalten. Mach weiter so." };
+/** Abzug wegen zu oft vergessener Abschlüsse. */
+export const PENALTY_CLIP: KittenClip = { mp4: abzug.url, phrase: "Oh nein, Siana. Du hast ein paar Mal vergessen abzuschliessen. Morgen klappt's bestimmt!" };
+/** Wasser-Erinnerung: Flasche am Morgen, Trinken tagsüber. */
+export const WATER_CLIPS: Record<"flasche" | "trinken", KittenClip> = {
+  flasche: { mp4: wasserFlasche.url, phrase: "Hallo Siana! Ist deine Wasserflasche gefüllt und bereit?" },
+  trinken: { mp4: wasserTrinken.url, phrase: "Hey Siana, Zeit für einen Schluck Wasser! Hast du schon getrunken?" },
+};
 
 /** Clip für die Stern-Übergabe: geheime Extras und Doppelstern haben eigene Sätze. */
 export function starClip(key: string, stars: number): KittenClip {
@@ -46,9 +57,9 @@ export function kittenVideo(morning: boolean, done: boolean, opts: { schoolFree?
       ? { mp4: freierTag.url, phrase: "Guten Morgen Siana. Geniesse deinen freien Tag." }
       : { mp4: gutenMorgen.url, phrase: "Guten Morgen Siana. Du hast alles super erledigt. Ich wünsche dir einen schönen Tag." };
   }
-  if (!done) return { mp4: erledigen.url, phrase: "Bist du sicher, dass du alles erledigt hast, Siana? Schaue nochmals, bevor du schlafen gehst." };
+  if (!done) return { mp4: erledigen.url, phrase: "Bist du sicher, dass du alles erledigt hast? Schaue nochmals, bevor du schlafen gehst." };
   if (opts.weekDone) return { mp4: woche.url, phrase: "Super Siana, du hast die ganze Woche alles geschafft!" };
-  return { mp4: guteNacht.url, phrase: "Super, Siana. Du hast heute alle Aufgaben erledigt. Schlaf gut." };
+  return { mp4: guteNacht.url, phrase: "Super, Siana. Du hast alles geschafft. Schlaf gut und träum was Schönes." };
 }
 
 /* Kurze Zusatz-Clips (ergänzen die Abschluss-Clips, ersetzen nichts). */
@@ -61,7 +72,7 @@ const TASK_CLIPS: Record<string, KittenClip> = {
   "zaehne-abend": zaehne,
   "haare-morgen": haare,
   hausaufgaben: { mp4: tipAufgaben.url, phrase: "Wow, du hast deine Aufgaben ganz selbstständig erledigt. Pfote drauf!" },
-  "rucksack-auspacken": { mp4: tipPause.url, phrase: "Eine kleine Pause hast du dir verdient. Kuschel dich kurz ein." },
+  "rucksack-auspacken": { mp4: tipPause.url, phrase: "Super, wie du an alles denkst. Jetzt ab aufs Sofa und nach Sky." },
 };
 
 /** Clip nach dem Abhaken einer Aufgabe (nur für heute), sonst null. */

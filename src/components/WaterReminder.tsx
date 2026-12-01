@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import kitten from "@/assets/kitten.png";
+import { WATER_CLIPS } from "@/lib/kitten-video";
 import { Button } from "@/components/ui/button";
 import { useConfirmUndo } from "@/components/ConfirmUndo";
 import { friendlyError, useAnswerWater, useWaterChecks } from "@/lib/data";
@@ -147,10 +148,7 @@ export function WaterReminderHost() {
   return createPortal(
     <div role="alertdialog" aria-modal="true" aria-labelledby="water-title" aria-describedby="water-q"
       className="fixed inset-0 z-[120] flex h-dvh w-full flex-col items-center justify-center gap-5 bg-swim-soft p-6 text-center">
-      <div className="relative">
-        <img src={kitten} alt="" className="kitten-breathe w-48 max-w-[55vw]" />
-        <span aria-hidden className="absolute -right-6 top-2 animate-bounce text-6xl">💧</span>
-      </div>
+      <WaterKitten key={key} kind={slot.kind} alarm={audio} />
       <h2 id="water-title" className="font-display text-3xl font-bold text-swim">{text.title}</h2>
       <p id="water-q" className="kitten-bubble max-w-md rounded-3xl bg-card px-6 py-4 font-display text-2xl font-semibold shadow-card">
         {text.question}
@@ -170,6 +168,52 @@ export function WaterReminderHost() {
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * Kätzchen-Clip zur Wasser-Erinnerung. Startet stumm (Autoplay-Regeln), spricht nach dem Wecker-Ton,
+ * wenn das Gerät es erlaubt; «Nochmals anhören» spielt immer mit Ton. Fällt bei Fehlern aufs Bild zurück.
+ */
+function WaterKitten({ kind, alarm }: { kind: WaterSlot["kind"]; alarm: React.RefObject<HTMLAudioElement | null> }) {
+  const clip = WATER_CLIPS[kind];
+  const video = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  const playWithSound = () => {
+    const v = video.current;
+    if (!v) return;
+    v.currentTime = 0;
+    v.muted = false;
+    void v.play().catch(() => {
+      v.muted = true;
+      void v.play().catch(() => {});
+    });
+  };
+  useEffect(() => {
+    const a = alarm.current;
+    // nach dem Wecker-Ton (oder spätestens nach 3 s) spricht das Kätzchen
+    const t = setTimeout(playWithSound, 3000);
+    const onEnd = () => { clearTimeout(t); playWithSound(); };
+    a?.addEventListener("ended", onEnd, { once: true });
+    return () => { clearTimeout(t); a?.removeEventListener("ended", onEnd); };
+  }, [alarm]);
+  if (failed) {
+    return (
+      <div className="relative">
+        <img src={kitten} alt="" className="kitten-breathe w-48 max-w-[55vw]" />
+        <span aria-hidden className="absolute -right-6 top-2 animate-bounce text-6xl">💧</span>
+      </div>
+    );
+  }
+  return (
+    <div className="relative w-full max-w-md">
+      <video ref={video} src={clip.mp4} autoPlay muted playsInline preload="auto" aria-label={clip.phrase}
+        onError={() => setFailed(true)}
+        className="block aspect-video w-full rounded-3xl object-cover shadow-card ring-4 ring-swim/40" />
+      <span aria-hidden className="absolute -right-3 -top-5 animate-bounce text-5xl">💧</span>
+      <button type="button" onClick={playWithSound}
+        className="absolute bottom-2 right-2 rounded-full bg-card/90 px-3 py-2 text-sm font-semibold shadow">🔊 Nochmals anhören</button>
+    </div>
   );
 }
 
