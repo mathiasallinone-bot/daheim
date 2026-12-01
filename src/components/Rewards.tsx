@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { showKittenClip, showStarKitten } from "@/components/StarKitten";
 import { HIDDEN_REVEAL_CLIP, REWARD_HINT_CLIPS } from "@/lib/kitten-video";
 import { HIDDEN_REVEAL_REASON, useClosureStatus, useHiddenRewards, useInvalidate, usePenalties } from "@/lib/data";
-import { CLOSURE_LIMIT, todayZurich } from "@/lib/plan";
+import { CLOSURE_LIMIT, mondayOf, todayZurich } from "@/lib/plan";
 
-const HINT_KEY = "daheim-reward-hint";
+const HINT_KEY = "daheim-reward-hint-week";
 const SEEN_KEY = "daheim-special-seen";
 
 function readSeen(): Set<string> | null {
@@ -26,18 +26,19 @@ function writeSeen(ids: Set<string>) {
   }
 }
 
-/** Einmal pro Tag: Hinweis auf geheime Spezial-Belohnungen (ohne die Regeln zu verraten). */
+/** Einmal pro Woche: Hinweis auf geheime Spezial-Belohnungen (ohne die Regeln zu verraten). */
 export function RewardHint() {
-  const today = todayZurich();
+  // Schlüssel = Montag der laufenden Woche → höchstens einmal pro Woche
+  const week = mondayOf(todayZurich());
   const [show, setShow] = useState(false);
   const [clip] = useState(() => REWARD_HINT_CLIPS[Math.floor(Math.random() * REWARD_HINT_CLIPS.length)]!);
   useEffect(() => {
     try {
-      setShow(localStorage.getItem(HINT_KEY) !== today);
+      setShow(localStorage.getItem(HINT_KEY) !== week);
     } catch {
       setShow(true);
     }
-  }, [today]);
+  }, [week]);
   // Kätzchen spricht den Hinweis einmal; wartet, falls gerade die Begrüssung läuft.
   useEffect(() => {
     if (!show) return;
@@ -50,7 +51,7 @@ export function RewardHint() {
   if (!show) return null;
   const close = () => {
     try {
-      localStorage.setItem(HINT_KEY, today);
+      localStorage.setItem(HINT_KEY, week);
     } catch {
       /* optional */
     }

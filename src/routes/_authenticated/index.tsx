@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { GREETING_CLIP, shouldGreet, starClip } from "@/lib/kitten-video";
+import { GREETING_CLIP, shouldGreet } from "@/lib/kitten-video";
+import { tryExtraKitten } from "@/lib/kitten-quota";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -22,9 +23,9 @@ import {
   useInvalidate,
   useLaundry,
   useRecurring,
-  starReason,
+  announceStars,
 } from "@/lib/data";
-import { showDanceKitten, showKittenClip, showStarKitten } from "@/components/StarKitten";
+import { showDanceKitten, showKittenClip } from "@/components/StarKitten";
 import { primeDanceMusic } from "@/components/DanceKitten";
 import { useFamily } from "@/lib/family-context";
 import { READING_BONUS, isReadingBonusDay, addDays, formatCH, isRecurringDue, isValidISO, tasksFor, todayZurich, weekday } from "@/lib/plan";
@@ -67,7 +68,8 @@ function TodayPage() {
       if (!shouldGreet(hour, localStorage.getItem(GREET_KEY), today)) return;
       localStorage.setItem(GREET_KEY, today);
     } catch { return; }
-    showKittenClip(GREETING_CLIP);
+    // Begrüssung zählt als Zwischendurch-Auftritt (höchstens 1× pro Tag, nicht täglich)
+    tryExtraKitten(today, () => showKittenClip(GREETING_CLIP));
   }, [day, today]);
 
   const laundryMut = useMutation({
@@ -103,7 +105,7 @@ function TodayPage() {
       if (error && error.code !== "23505") throw error;
       if (data && key === "buch-lesen" && data.stars >= READING_BONUS.stars && isReadingBonusDay(day, todayZurich()))
         showDanceKitten(data.stars, `🎉 Extra-Bonus fürs Lesen! Hier kommen ${data.stars} Sterne für dich, Siana!`);
-      else if (data && data.stars > 0) showStarKitten(starReason(key, data.stars), starClip(key, data.stars));
+      else if (data && data.stars > 0) announceStars(key, data.stars);
       return { created: !error, stars: data?.stars ?? 0 };
     },
     onSuccess: ({ created, stars }) => {

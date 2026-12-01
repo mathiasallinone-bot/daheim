@@ -3,9 +3,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { showKittenClip, showStarKitten } from "@/components/StarKitten";
 import { mondayOf, todayZurich } from "@/lib/plan";
-import { isRoutineClipTask, shouldShowRoutineClip, starClip, taskClip } from "@/lib/kitten-video";
+import { STAR_CLIP, starClip, taskClip } from "@/lib/kitten-video";
+import { tryExtraKitten } from "@/lib/kitten-quota";
 
-const ROUTINE_SHOWN_KEY = "daheim-kitten-routine-shown";
 
 export type Family = { id: string; name: string; invite_code: string };
 
@@ -132,20 +132,12 @@ export function useToggleTask(familyId: string) {
         .select("stars")
         .single();
       if (error && error.code !== "23505") throw error;
-      if (data && data.stars > 0) showStarKitten(starReason(v.key, data.stars), starClip(v.key, data.stars));
+      if (data && data.stars > 0) announceStars(v.key, data.stars);
       else if (data) {
         // Hausaufgaben werden auf dem Montag der Woche gespeichert.
         const today = todayZurich();
         const clip = taskClip(v.key, v.key === "hausaufgaben" ? v.day === mondayOf(today) : v.day === today);
-        if (clip) {
-          if (isRoutineClipTask(v.key)) {
-            let lastShownDay: string | null = null;
-            try { lastShownDay = localStorage.getItem(ROUTINE_SHOWN_KEY); } catch { /* Gerätespeicher optional */ }
-            if (shouldShowRoutineClip(Math.random(), lastShownDay, today) && showKittenClip(clip)) {
-              try { localStorage.setItem(ROUTINE_SHOWN_KEY, today); } catch { /* Gerätespeicher optional */ }
-            }
-          } else showKittenClip(clip);
-        }
+        if (clip) tryExtraKitten(today, () => showKittenClip(clip));
       }
       return error ? ("dup" as const) : ("done" as const);
     },
@@ -167,6 +159,15 @@ const STAR_REASON: Record<string, string> = {
 export function starReason(key: string, stars: number): string {
   if (key === "buch-lesen" && stars >= 2) return `📖✨ Doppelstern! Fleissig gelesen · +${stars} ⭐`;
   return `${STAR_REASON[key] ?? "Belohnung"} · +${stars} ⭐`;
+}
+
+/** Verdiente Sterne melden: besondere Clips (Doppelstern, Extra-Stern) immer, der normale
+ *  Stern-Clip nur im Rahmen der Kätzchen-Quote – sonst eine kurze Meldung. */
+export function announceStars(key: string, stars: number) {
+  const reason = starReason(key, stars);
+  const clip = starClip(key, stars);
+  if (clip !== STAR_CLIP) return showStarKitten(reason, clip);
+  if (!tryExtraKitten(todayZurich(), () => { showStarKitten(reason, clip); return true; })) toast.success(reason);
 }
 
 /** Text, wenn das Kätzchen eine versteckte Belohnung verrät. */

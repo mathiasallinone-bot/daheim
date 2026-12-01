@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@/components/ui/button";
 import { STAR_PHRASE } from "@/lib/kitten";
 import { STAR_CLIP, type KittenClip } from "@/lib/kitten-video";
 import { DanceKitten } from "@/components/DanceKitten";
@@ -50,36 +49,29 @@ export function StarKittenHost() {
   const close = () => emit(null);
   useEffect(() => {
     if (!show || show.kind === "dance") return;
-    const t = setTimeout(close, show.kind === "star" ? 9000 : 8000);
+    const t = setTimeout(close, 14000); // Sicherheitsnetz, falls das Video nicht endet
     return () => clearTimeout(t);
   }, [show]);
 
   if (!show || typeof document === "undefined") return null;
   if (show.kind === "dance") return <DanceKitten stars={show.stars} title={show.title} onClose={close} />;
-  if (show.kind === "tip") return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Kätzchen" onClick={close}
-      className="fixed inset-0 z-[105] flex h-dvh w-full items-center justify-center bg-star-soft p-4">
-      <video key={show.clip.mp4} src={show.clip.mp4} autoPlay playsInline preload="auto" muted={!soundOn()}
-        aria-label={show.clip.phrase} className="max-h-full w-full max-w-3xl rounded-3xl object-contain shadow-card"
-        onEnded={() => setTimeout(close, 400)} onError={close} />
-      <p className="sr-only">Tippen zum Überspringen</p>
-    </div>,
-    document.body,
-  );
+  // Tipp und Stern: kleines Kätzchen unten rechts, blockiert nichts – Siana kann weiter abhaken.
+  const phrase = show.clip === STAR_CLIP ? STAR_PHRASE : show.clip.phrase;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Belohnungsstern"
-      className="fixed inset-0 z-[110] flex h-dvh w-full flex-col items-center justify-center gap-4 bg-star-soft p-6 text-center"
-      onClick={close}>
-      <p className="kitten-bubble max-w-md rounded-3xl bg-card px-6 py-4 font-display text-2xl font-semibold shadow-card">
-        {show.clip === STAR_CLIP ? STAR_PHRASE : show.clip.phrase}
-      </p>
-      <video key={show.clip.mp4} src={show.clip.mp4} autoPlay playsInline muted={!soundOn()}
-        aria-label={show.clip.phrase} className="w-full max-w-2xl rounded-3xl shadow-card"
-        onEnded={() => setTimeout(close, 1500)}
-        onError={() => setTimeout(close, 4000)} />
-      <p className="text-lg text-muted-foreground">{show.reason}</p>
-      <Button size="lg" className="h-14 rounded-2xl text-lg" onClick={close}>🐾 Danke, Kätzchen!</Button>
-    </div>,
+    <aside aria-live="polite" aria-label="Kätzchen"
+      className="kitten-pop pointer-events-none fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-[105] w-[min(19rem,62vw)]">
+      <div className="pointer-events-auto relative overflow-hidden rounded-3xl bg-card shadow-card ring-2 ring-star">
+        <video key={show.clip.mp4} src={show.clip.mp4} autoPlay playsInline preload="auto" muted={!soundOn()}
+          aria-label={phrase} className="block aspect-video w-full object-cover"
+          onEnded={() => setTimeout(close, show.kind === "star" ? 2500 : 600)} onError={() => setTimeout(close, 4000)} />
+        <div className="space-y-1 px-3 py-2">
+          <p className="font-display text-base font-semibold leading-snug">{phrase}</p>
+          {show.kind === "star" && <p className="text-sm font-semibold text-done">{show.reason}</p>}
+        </div>
+        <button type="button" onClick={close} aria-label="Kätzchen schliessen"
+          className="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-full bg-card/90 text-lg font-bold shadow">×</button>
+      </div>
+    </aside>,
     document.body,
   );
 }

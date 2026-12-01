@@ -10,9 +10,7 @@ import tipZaehne from "@/assets/tip-02-zaehneputzen.mp4.asset.json";
 import tipHaare from "@/assets/tip-03-haare-kaemmen.mp4.asset.json";
 import tipAufgaben from "@/assets/tip-04-aufgaben-selbststaendig.mp4.asset.json";
 import tipPause from "@/assets/tip-05-kleine-pause.mp4.asset.json";
-import tipKontrolle from "@/assets/tip-06-alles-kontrollieren.mp4.asset.json";
 import tipStolz from "@/assets/tip-07-stolz-sein.mp4.asset.json";
-import spezialHinweis1 from "@/assets/spezial-hinweis-1.mp4.asset.json";
 import spezialHinweis2 from "@/assets/spezial-hinweis-2.mp4.asset.json";
 import extraStern from "@/assets/extra-stern.mp4.asset.json";
 import doppelstern from "@/assets/doppelstern.mp4.asset.json";
@@ -24,7 +22,6 @@ export const STAR_CLIP: KittenClip = { mp4: stern.url, phrase: "Gut gemacht Sian
 
 /* Lippensynchrone Kling-Clips (Nov. 2026) für das neue Belohnungssystem. */
 export const REWARD_HINT_CLIPS: KittenClip[] = [
-  { mp4: spezialHinweis1.url, phrase: "Psst, Siana! Ich habe geheime Sterne versteckt." },
   { mp4: spezialHinweis2.url, phrase: "Hallo Siana! Ich habe geheime Spezial-Sterne versteckt. Findest du sie?" },
 ];
 const EXTRA_STAR_CLIP: KittenClip = { mp4: extraStern.url, phrase: "Überraschung, Siana! Ein geheimer Extra-Stern!" };
@@ -65,7 +62,6 @@ const TASK_CLIPS: Record<string, KittenClip> = {
   "haare-morgen": haare,
   hausaufgaben: { mp4: tipAufgaben.url, phrase: "Wow, du hast deine Aufgaben ganz selbstständig erledigt. Pfote drauf!" },
   "rucksack-auspacken": { mp4: tipPause.url, phrase: "Eine kleine Pause hast du dir verdient. Kuschel dich kurz ein." },
-  rucksack: { mp4: tipKontrolle.url, phrase: "Fast alles geschafft. Schau noch einmal nach, ob alles erledigt ist." },
 };
 
 /** Clip nach dem Abhaken einer Aufgabe (nur für heute), sonst null. */

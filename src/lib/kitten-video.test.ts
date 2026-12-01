@@ -30,10 +30,10 @@ describe("Zusatz-Clips", () => {
     ["zaehne-morgen", "zaehneputzen"], ["zaehne-abend", "zaehneputzen"],
     ["haare-morgen", "haare-kaemmen"],
     ["hausaufgaben", "aufgaben-selbststaendig"], ["rucksack-auspacken", "kleine-pause"],
-    ["rucksack", "alles-kontrollieren"],
   ])("%s zeigt %s", (key, clip) => { expect(taskClip(key, true)?.mp4).toContain(clip); });
   it("kein Clip für andere Tage", () => { expect(taskClip("zaehne-morgen", false)).toBeNull(); });
   it("kein Clip für andere Aufgaben", () => { expect(taskClip("abfall", true)).toBeNull(); });
+  it("«Rucksack bereitgemacht» hat keinen Clip mehr (auf Wunsch entfernt)", () => { expect(taskClip("rucksack", true)).toBeNull(); });
   it("kein Haare-kämmen-Clip am Abend", () => { expect(taskClip("haare-abend", true)).toBeNull(); });
   it("Einlösen: Stolz sein", () => { expect(REDEEM_CLIP.mp4).toContain("stolz-sein"); });
   it("Begrüssung: Guten-Morgen-Clip", () => { expect(GREETING_CLIP.mp4).toContain("tip-01-guten-morgen"); });
@@ -96,7 +96,7 @@ describe("Belohnungs-Clips (Kling, lippensynchron)", () => {
     expect(starClip("buch-lesen", 1)).toEqual(STAR_CLIP);
     expect(starClip("katzenklo", 6)).toEqual(STAR_CLIP);
   });
-  it("zwei Hinweis-Clips", () => {
-    expect(REWARD_HINT_CLIPS.map((c) => c.mp4)).toEqual(["/media/spezial-hinweis-1.mp4", "/media/spezial-hinweis-2.mp4"]);
+  it("Wochenhinweis: nur noch Variante 2 (Variante 1 auf Wunsch entfernt)", () => {
+    expect(REWARD_HINT_CLIPS.map((c) => c.mp4)).toEqual(["/media/spezial-hinweis-2.mp4"]);
   });
 });
